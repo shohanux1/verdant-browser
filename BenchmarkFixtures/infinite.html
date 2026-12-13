@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinite list</title><style>body{margin:0;font:16px -apple-system}.row{padding:14px 16px;border-bottom:1px solid #ddd}</style></head>
+<body><div id="list"></div><div id="sentinel" style="height:1px"></div>
+<script>
+let n = 0; const list = document.getElementById('list');
+function more(count) { const f = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) { const d = document.createElement('div'); d.className = 'row'; d.textContent = 'Row ' + (++n) + ' — the quick brown fox jumps over the lazy dog'; f.appendChild(d); }
+  list.appendChild(f); }
+more(2000);
+new IntersectionObserver(e => { if (e[0].isIntersecting && n < 10000) more(500); }).observe(document.getElementById('sentinel'));
+</script></body></html>

@@ -5,3 +5,5 @@ build/
 .DS_Store
 *.xcresult
 benchmarks/runs/
+BenchmarkFixtures/images/
+BenchmarkFixtures/media/

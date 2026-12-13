@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage</title></head><body style="font:16px -apple-system;padding:16px">
+<h1>localStorage + cookies</h1><p id="out"></p>
+<script>
+const visits = Number(localStorage.getItem('visits') || 0) + 1;
+localStorage.setItem('visits', visits);
+localStorage.setItem('payload', 'x'.repeat(200000));
+document.cookie = 'verdant_bench=' + visits + '; max-age=86400; path=/';
+sessionStorage.setItem('s', 'y'.repeat(50000));
+document.getElementById('out').textContent = 'Visits: ' + visits + ' · cookie: ' + document.cookie;
+</script></body></html>

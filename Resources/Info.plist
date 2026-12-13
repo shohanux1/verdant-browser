@@ -26,10 +26,12 @@
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<!-- ATS stays enabled for the app's own networking. This exemption applies only to
-		     WKWebView content, so pages the user explicitly opens over http:// can load. -->
 		<key>NSAllowsArbitraryLoadsInWebContent</key>
 		<true/>
+#ifdef VERDANT_DEBUG
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+#endif
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Websites you visit can ask to use the camera, for example to take a photo for an upload.</string>

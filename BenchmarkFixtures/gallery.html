@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery</title><style>body{margin:0;font:15px -apple-system}img{width:100%;display:block;margin-bottom:4px}</style></head>
+<body><h1 style="padding:12px">50-image gallery</h1><div id="g"></div>
+<script>
+const g = document.getElementById('g');
+for (let i = 1; i <= 50; i++) { const img = new Image(); img.src = 'images/photo-' + i + '.jpg'; img.alt = 'Photo ' + i; g.appendChild(img); }
+</script></body></html>

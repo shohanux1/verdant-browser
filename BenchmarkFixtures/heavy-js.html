@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JS heavy</title></head><body style="font:14px -apple-system">
+<h1>JS-heavy page</h1><p id="tick">0</p><div id="root"></div>
+<script>
+// Big DOM: 20,000 nodes, plus retained JS objects and a few timers.
+const root = document.getElementById('root'); const f = document.createDocumentFragment();
+for (let i = 0; i < 4000; i++) { const card = document.createElement('div');
+  card.innerHTML = '<b>Item ' + i + '</b><span> price ' + (i * 1.37).toFixed(2) + '</span><i> tag</i><em> x</em>'; f.appendChild(card); }
+root.appendChild(f);
+window.blob = Array.from({ length: 200000 }, (_, i) => ({ id: i, label: 'n' + i }));
+let t = 0; setInterval(() => { document.getElementById('tick').textContent = ++t; }, 250);
+setInterval(() => { window.scratch = new Array(10000).fill(Math.random()); }, 1000);
+</script></body></html>

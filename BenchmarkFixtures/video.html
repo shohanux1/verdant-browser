@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video</title></head><body style="font:16px -apple-system;padding:16px">
+<h1>HTML5 video</h1>
+<video id="v" src="media/clip.mp4" playsinline controls muted style="width:100%"></video>
+<p><button id="fs" style="font-size:20px;padding:12px 20px">Play fullscreen</button></p>
+<p id="state">idle</p>
+<script>
+// Native video fullscreen needs a user gesture; the UI test taps the button. Exit is
+// programmatic after 2 s so the cycle is deterministic.
+const v = document.getElementById('v'), s = document.getElementById('state');
+v.addEventListener('webkitbeginfullscreen', () => s.textContent = 'fullscreen');
+v.addEventListener('webkitendfullscreen', () => s.textContent = 'exited');
+document.getElementById('fs').addEventListener('click', () => {
+  v.play(); v.webkitEnterFullscreen();
+  setTimeout(() => { v.webkitExitFullscreen(); v.pause(); }, 2000);
+});
+</script></body></html>
