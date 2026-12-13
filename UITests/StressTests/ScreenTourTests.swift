@@ -42,7 +42,7 @@ final class ScreenTourTests: XCTestCase {
 
         browser.open("/article.html")
         shot("07-page")
-        _ = browser.beginEditing().typeText("wiki")
+        browser.beginEditing().typeText("wiki")
         shot("08-address")
         app.buttons["address-cancel"].tap()
         browser.open("/auth", waitForLoad: false)

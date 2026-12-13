@@ -56,8 +56,10 @@ changes:** unit tests (all 38 passed just before them) and a visual check of the
    - [x] Accessibility identifiers on every control the UI tests use
    - [x] Leak-check helper `assertReleasedAfterTest` and `Tests/LeakTests.swift`
    - [x] `PerformanceTests` and `StressTests` UI targets, scheme `VerdantBench` (compiles; never run yet)
-   - [ ] Screen tour UI test for design review (planned: `UITests/StressTests/ScreenTourTests.swift`,
-         saves PNGs to `VERDANT_SCREENSHOT_DIR`; bench.sh should skip it)
+   - [ ] Screen tour UI test for design review: `UITests/StressTests/ScreenTourTests.swift` exists
+         but has **never been built or run**. It saves PNGs to `VERDANT_SCREENSHOT_DIR`
+         (pass as `TEST_RUNNER_VERDANT_SCREENSHOT_DIR`); bench.sh should skip it. Running it is also
+         the quickest way to check that the UI-test runner can write to a host folder.
    - [ ] `scripts/bench.sh` (see "bench.sh design" below)
 2. [ ] Baseline: 5 runs → `benchmarks/baseline.json`; record run-to-run spread per metric
 3. Experiments, 3 runs each. Keep only if settled or peak memory improves ≥5% (or launch/CPU ≥10%
