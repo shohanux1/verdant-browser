@@ -20,7 +20,13 @@ struct HomeView: View {
                 header
                 searchField
                 favorites
-                if !library.history.isEmpty { recents }
+                if library.history.isEmpty {
+                    EmptyState(symbol: "clock", title: "No recent sites", message: "Pages you visit will show up here.")
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Tokens.Spacing.l)
+                } else {
+                    recents
+                }
             }
             .padding(.horizontal, Tokens.Layout.screenPadding)
             .padding(.top, Tokens.Spacing.huge)

@@ -12,15 +12,7 @@ struct ClearDataSheet: View {
 
     var body: some View {
         VStack(spacing: Tokens.Spacing.xl) {
-            ZStack {
-                Text("Clear Data")
-                    .font(Tokens.Typography.headline)
-                    .foregroundStyle(Tokens.Colors.textPrimary)
-                HStack {
-                    Spacer()
-                    CloseButton { dismiss() }
-                }
-            }
+            SheetHeader(title: "Clear Data") { dismiss() }
 
             VStack(spacing: 0) {
                 toggle("Clear History", isOn: $selection.history)

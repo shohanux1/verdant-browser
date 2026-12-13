@@ -28,26 +28,86 @@ Simulator measurement on the start page (indicative, not real-device numbers):
 | WebKit processes | 41 MB (3 running) | 0 (not started) |
 | Total | ≈71 MB | ≈24 MB |
 
+## Design system (latest work)
+
+UI rebuilt on shared components in `Core/Design/Components.swift`, adapted from Mobbin
+references (Comet, BeReal, Suno, Coinbase Wallet, Ladder, Disney+):
+
+- `SheetHeader` + circular `CloseButton` (Comet)
+- `GroupedCard`, `ListRow`, `ToggleRow`, `RowDivider`: monochrome outline icons in grouped cards (Comet)
+- `ChoiceRow` / `ChoiceList`: single-choice pages with trailing radios (BeReal), used for
+  Search Engine, On Launch and Orientation
+- `ActionTile` / `ActionTileLabel`: equal-width action tiles (Suno), used in Settings and the ••• menu
+- `EmptyState`: symbol in a soft circle, title, one line, optional action; used by the error
+  screen and the empty Recent section
+- The ••• menu is now `Features/Browser/BrowserMenuSheet.swift` (page header, Share /
+  Favorite / Desktop tiles, Home and Settings rows)
+- All values come from `Core/Design/DesignTokens.swift`; SF Symbols only
+  (`.medium` in the browser chrome, `.regular` elsewhere)
+
+State at handoff: Debug build succeeds with zero warnings. **Not yet re-run after the design
+changes:** unit tests (all 38 passed just before them) and a visual check of the new screens.
+
 ## Benchmark plan: what's left
 
 1. Harness
-   - [ ] DEBUG-only test hooks in the app (state reset, memory probe, accessibility identifiers)
-   - [ ] Leak-check helper and leak tests for every long-lived object
-   - [ ] `PerformanceTests` UI target (memory, CPU, clock, launch metrics)
-   - [ ] `StressTests` UI target (7 phases, memory recorded after each)
-   - [ ] `scripts/bench.sh`: fixture server, fixed simulator, N runs, medians to
-         `benchmarks/results.json`, app + WebKit process footprints at each checkpoint
-2. [ ] Baseline: 5 runs → `benchmarks/baseline.json`
-3. Experiments (3 runs each; a difference smaller than the baseline's run-to-run variation is noise):
-   - [ ] Tracker blocking on vs off (measure only; default stays off)
-   - [ ] Toolbar material vs solid background
+   - [x] Fixtures, fixture server (302 redirects at `/redirect/N`, Basic auth at `/auth` user/pass)
+   - [x] DEBUG-only test hooks: `-VerdantResetState`, `-VerdantMemoryProbe` (`Core/Utilities/TestHooks.swift`)
+   - [x] Accessibility identifiers on every control the UI tests use
+   - [x] Leak-check helper `assertReleasedAfterTest` and `Tests/LeakTests.swift`
+   - [x] `PerformanceTests` and `StressTests` UI targets, scheme `VerdantBench` (compiles; never run yet)
+   - [ ] Screen tour UI test for design review (planned: `UITests/StressTests/ScreenTourTests.swift`,
+         saves PNGs to `VERDANT_SCREENSHOT_DIR`; bench.sh should skip it)
+   - [ ] `scripts/bench.sh` (see "bench.sh design" below)
+2. [ ] Baseline: 5 runs → `benchmarks/baseline.json`; record run-to-run spread per metric
+3. Experiments, 3 runs each. Keep only if settled or peak memory improves ≥5% (or launch/CPU ≥10%
+   with ≤2% memory regression) **and** the difference exceeds the baseline's run-to-run spread.
+   One branch per experiment; merge winners, delete losers; log every result.
+   Priority order:
+   - [ ] Tracker blocking on vs off (measure only; default stays OFF)
+   - [ ] Toolbar `.ultraThinMaterial` vs solid background
    - [ ] Memory-warning purge scope
    - [ ] Web-process crash recovery: immediate vs when visible
    - [ ] History/favorites storage: JSON files vs UserDefaults
-   - [ ] Combined: progress throttle + URL cache sizes + favicon limits (split only if significant)
-4. [ ] Final check: 5 runs on merged winners; unit tests × 10 iterations
-5. [ ] `benchmarks/REPORT.md`
-6. [ ] Real-device runs (Instruments Leaks/Allocations) — needs a connected iPhone
+   - [ ] One combined experiment: progress throttle (none/10/4 Hz) + URLCache (4/8/16 MB) +
+         favicon cache limits; split only if the combined result is significant
+   - Anything that changes user-visible behavior: measure and report, don't keep without approval
+4. [ ] Final check: 5 runs on merged winners; unit tests with `-test-iterations 10`
+5. [ ] `benchmarks/REPORT.md`: baseline vs final, every experiment, leaks found, unverified items
+6. [ ] Real-device runs (Instruments Leaks/Allocations): needs a connected iPhone
+
+### bench.sh design (agreed, not written yet)
+
+- Start `scripts/serve-fixtures.sh`; stop it on exit.
+- Use one fixed simulator: create "Verdant Bench iPhone 16" on iOS 18.6 if missing
+  (`xcrun simctl create "Verdant Bench iPhone 16" com.apple.CoreSimulator.SimDeviceType.iPhone-16 com.apple.CoreSimulator.SimRuntime.iOS-18-6`),
+  boot it, and shut down other simulators so process attribution is unambiguous.
+- `build-for-testing` once (scheme `VerdantBench`, derived data `build/Bench`), then
+  `test-without-building` per run with `-resultBundlePath benchmarks/runs/<timestamp>/run-N.xcresult`.
+- Host-side memory at each stress checkpoint: the test writes `<suite>-<phase>.request` into
+  `VERDANT_BENCH_DIR` (pass it as `TEST_RUNNER_VERDANT_BENCH_DIR`; xcodebuild strips the prefix)
+  and waits up to 30 s for `<suite>-<phase>.json`. A watcher loop in bench.sh answers with:
+  - app: process whose path contains `Devices/<UDID>/` and ends in `Verdant.app/Verdant`
+  - WebKit: `com.apple.WebKit.WebContent`, `.GPU`, `.Networking` processes whose parent is that
+    simulator's `launchd_sim` (`pgrep -f "launchd_sim.*<UDID>"`) and whose PID is newer than the app's
+  - measure with `footprint -f bytes --noCategories -p <pid>` (exact bytes; verified to work)
+  - write app, webcontent, gpu, networking, webkit_total, total
+  - **Still to verify:** that the UI-test runner can write into a host folder. If it can't, fall
+    back to watching the test log for `BENCH|` lines and measuring at that moment, or skip
+    host-side WebKit measurement and say so.
+- XCTest metrics (`XCTMemoryMetric`, `XCTCPUMetric`, `XCTClockMetric`, launch) from
+  `xcrun xcresulttool get test-results metrics --path <xcresult>` (check the JSON shape first).
+- Write medians (and min/max spread) per metric to `benchmarks/results.json`.
+- Also run unit tests with `-test-iterations 5 -run-tests-until-failure` to catch flaky leaks.
+
+### Findings so far
+
+- WebKit releases every WKWebView on a later run-loop turn, even a plain one that never loaded;
+  leak tests therefore wait up to 2 s before failing.
+- A `WKUserContentController` stays alive, with its handlers, until each script message
+  handler is removed. `WebViewStore.teardown()` removes it; the app is not affected.
+- Simulator WebKit processes are direct children of that simulator's `launchd_sim`, so they
+  can be attributed per simulator from the host.
 
 ## Setting up a new Mac
 
@@ -58,6 +118,9 @@ brew install xcodegen ffmpeg
 xcodegen                          # generates Verdant.xcodeproj
 ./scripts/make-fixtures.sh        # generates benchmark images and video (not in git)
 ```
+
+An iOS 18.6 simulator runtime is needed for the benchmark simulator (Xcode → Settings →
+Components). Ordinary development works with any recent iPhone simulator.
 
 Run the app: open `Verdant.xcodeproj`, choose the **Verdant** scheme and an iPhone simulator, ⌘R.
 
@@ -74,11 +137,14 @@ Fixture server (needed for UI and benchmark tests):
 ./scripts/serve-fixtures.sh       # http://localhost:8765
 ```
 
-Benchmarks (once the harness is finished):
+UI and benchmark tests (fixture server must be running):
 
 ```sh
-./scripts/bench.sh                # see the script header for options
+xcodebuild -project Verdant.xcodeproj -scheme VerdantBench \
+  -destination 'platform=iOS Simulator,name=Verdant Bench iPhone 16' test
 ```
+
+`scripts/bench.sh` is not written yet; see "bench.sh design" above.
 
 ## Baseline numbers
 

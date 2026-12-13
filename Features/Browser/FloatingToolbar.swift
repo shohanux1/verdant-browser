@@ -4,13 +4,9 @@ import SwiftUI
 /// navigation below. Collapses into a thin URL pill while scrolling (Solflare-style).
 struct FloatingToolbar: View {
     @ObservedObject var store: WebViewStore
-    let isFavorite: Bool
-    let desktopMode: Bool
     let onAddressTap: () -> Void
     let onHome: () -> Void
-    let onToggleFavorite: () -> Void
-    let onToggleDesktopMode: () -> Void
-    let onOpenSettings: () -> Void
+    let onOpenMenu: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -71,26 +67,8 @@ struct FloatingToolbar: View {
     }
 
     private var menu: some View {
-        Menu {
-            if store.isShowingWebPage {
-                Button(action: onToggleFavorite) {
-                    Label(isFavorite ? "Remove from Favorites" : "Add to Favorites", systemImage: isFavorite ? "star.slash" : "star")
-                }
-                Button(action: onToggleDesktopMode) {
-                    Label(desktopMode ? "Request Mobile Site" : "Request Desktop Site", systemImage: desktopMode ? "iphone" : "desktopcomputer")
-                }
-                Divider()
-            }
-            Button(action: onOpenSettings) {
-                Label("Settings", systemImage: "gearshape")
-            }
-            .accessibilityIdentifier("menu-settings")
-        } label: {
-            ToolbarIcon(symbol: "ellipsis", isEnabled: true)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityLabel("More")
-        .accessibilityIdentifier("toolbar-menu")
+        ToolbarIconButton(symbol: "ellipsis", label: "More", action: onOpenMenu)
+            .accessibilityIdentifier("toolbar-menu")
     }
 
     // MARK: Collapsed

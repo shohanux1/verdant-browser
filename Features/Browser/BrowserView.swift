@@ -11,6 +11,8 @@ struct BrowserView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isEditingAddress = false
     @State private var isShowingSettings = false
+    @State private var isShowingMenu = false
+    @State private var opensSettingsAfterMenu = false
     @State private var didRestoreSession = false
     @State private var promptText = ""
 
@@ -38,13 +40,9 @@ struct BrowserView: View {
             if !isEditingAddress && !store.isMediaFullscreen {
                 FloatingToolbar(
                     store: store,
-                    isFavorite: store.currentURL.map(library.isFavorite) ?? false,
-                    desktopMode: settings.desktopMode,
                     onAddressTap: beginEditing,
                     onHome: store.goHome,
-                    onToggleFavorite: toggleFavorite,
-                    onToggleDesktopMode: { settings.desktopMode.toggle() },
-                    onOpenSettings: { isShowingSettings = true }
+                    onOpenMenu: { isShowingMenu = true }
                 )
                 .padding(.horizontal, Tokens.Layout.chromeHorizontalInset)
                 .padding(.bottom, Tokens.Spacing.xs)
@@ -85,6 +83,26 @@ struct BrowserView: View {
         .animation(Tokens.Motion.fade, value: store.error)
         .statusBarHidden(settings.alwaysImmersive)
         .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
+        .sheet(isPresented: $isShowingMenu, onDismiss: {
+            if opensSettingsAfterMenu {
+                opensSettingsAfterMenu = false
+                isShowingSettings = true
+            }
+        }) {
+            BrowserMenuSheet(
+                url: store.isShowingWebPage ? store.currentURL : nil,
+                title: store.isShowingWebPage ? store.pageTitle : nil,
+                isFavorite: store.currentURL.map(library.isFavorite) ?? false,
+                desktopMode: settings.desktopMode,
+                onToggleFavorite: toggleFavorite,
+                onToggleDesktopMode: { settings.desktopMode.toggle() },
+                onHome: store.goHome,
+                onSettings: {
+                    opensSettingsAfterMenu = true
+                    isShowingMenu = false
+                }
+            )
+        }
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(settings: settings, library: library)
         }

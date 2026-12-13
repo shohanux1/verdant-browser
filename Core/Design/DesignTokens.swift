@@ -76,19 +76,6 @@ enum Tokens {
         static let markBackground = [Color(hex: Palette.ink800), Color(hex: Palette.ink950)]
         static let markLeaf = [Color(hex: Palette.green200), Color(hex: Palette.green600)]
 
-        /// Settings icon squares.
-        enum Icon {
-            static let green = Color(hex: Palette.green500)
-            static let blue = Color(hex: 0x3B82F6)
-            static let indigo = Color(hex: 0x6366F1)
-            static let purple = Color(hex: 0x9B6BF2)
-            static let pink = Color(hex: 0xE5508A)
-            static let orange = Color(hex: 0xF28B30)
-            static let teal = Color(hex: 0x14B8A6)
-            static let red = Color(hex: Palette.red)
-            static let gray = Color(hex: 0x6B7280)
-        }
-
         /// Letter colors for favorite tiles, picked by a stable hash of the host.
         static let favoriteTints: [Color] = [
             Color(hex: Palette.green400), Color(hex: 0x2BB3A3), Color(hex: 0x4C8DF6),
@@ -162,6 +149,10 @@ enum Tokens {
         static let closeButton: CGFloat = 30
         static let radio: CGFloat = 22
         static let themePreviewHeight: CGFloat = 132
+        static let listRowHeight: CGFloat = 52
+        static let listIcon: CGFloat = 24
+        static let actionTileHeight: CGFloat = 76
+        static let emptyStateIcon: CGFloat = 72
         static let maxReadableWidth: CGFloat = 520
     }
 
@@ -180,6 +171,10 @@ enum Tokens {
         static let captionEmphasized = Font.caption.weight(.medium)
         static let footnote = Font.footnote
         static let tileLetter = Font.title2.weight(.bold)
+        static let rowTitle = Font.body
+        static let rowSubtitle = Font.footnote
+        static let sheetTitle = Font.headline
+        static let groupLabel = Font.footnote.weight(.medium)
     }
 
     // MARK: - SF Symbols (the only icon set)
@@ -199,6 +194,9 @@ enum Tokens {
         static let large = Font.title3.weight(settingsWeight)
         static let hero = Font.system(size: Size.errorSymbol, weight: .light)
         static let radio = Font.system(size: Size.radio, weight: settingsWeight)
+        static let listIcon = Font.body.weight(settingsWeight)
+        static let tile = Font.title3.weight(settingsWeight)
+        static let emptyState = Font.system(size: Size.emptyStateIcon * 0.42, weight: .light)
     }
 
     // MARK: - Stroke, shadow, opacity

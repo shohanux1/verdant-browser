@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Settings sheet (Arc Search / Comet style): quick actions on top, then grouped rows
-/// with icons in rounded squares.
+/// Settings sheet. Comet-style grouped cards with monochrome outline icons, a circular
+/// close button, action tiles for the two most-used actions, and BeReal-style choice pages.
 struct SettingsView: View {
     @ObservedObject var settings: SettingsViewModel
     @ObservedObject var library: LibraryStore
@@ -12,120 +12,29 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    HStack(spacing: Tokens.Spacing.m) {
-                        QuickActionButton(title: "Homepage", symbol: "house") { isEditingHomepage = true }
-                            .accessibilityIdentifier("settings-quick-homepage")
-                        QuickActionButton(title: "Clear Data", symbol: "trash") { isClearingData = true }
-                            .accessibilityIdentifier("settings-quick-clear-data")
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Tokens.Spacing.xxl) {
+                    quickActions
+                    general
+                    appearance
+                    browsing
+                    display
+                    privacy
+                    about
+                    #if DEBUG
+                    developer
+                    #endif
                 }
-
-                Section("General") {
-                    Button { isEditingHomepage = true } label: {
-                        SettingsRow(title: "Homepage", symbol: "house.fill", tint: Tokens.Colors.Icon.green, value: settings.homepageDisplay, showsChevron: true)
-                    }
-                    Picker(selection: $settings.searchEngine) {
-                        ForEach(SearchEngine.allCases) { Text($0.displayName).tag($0) }
-                    } label: {
-                        SettingsRow(title: "Search Engine", symbol: "magnifyingglass", tint: Tokens.Colors.Icon.blue)
-                    }
-                    Picker(selection: $settings.launchBehavior) {
-                        ForEach(LaunchBehavior.allCases) { Text($0.title).tag($0) }
-                    } label: {
-                        SettingsRow(title: "On Launch", symbol: "clock.arrow.circlepath", tint: Tokens.Colors.Icon.indigo)
-                    }
-                }
-
-                Section("Appearance") {
-                    NavigationLink {
-                        ThemePicker(selection: $settings.theme)
-                    } label: {
-                        SettingsRow(title: "Theme", symbol: "paintbrush.fill", tint: Tokens.Colors.Icon.purple, value: settings.theme.title)
-                    }
-                    .accessibilityIdentifier("settings-theme")
-                }
-
-                Section {
-                    Toggle(isOn: $settings.javaScriptEnabled) {
-                        SettingsRow(title: "JavaScript", symbol: "curlybraces", tint: Tokens.Colors.Icon.orange)
-                    }
-                    Toggle(isOn: $settings.autoplayEnabled) {
-                        SettingsRow(title: "Autoplay Media", symbol: "play.rectangle.fill", tint: Tokens.Colors.Icon.pink)
-                    }
-                    Toggle(isOn: $settings.desktopMode) {
-                        SettingsRow(title: "Desktop Sites", symbol: "desktopcomputer", tint: Tokens.Colors.Icon.indigo)
-                    }
-                } header: {
-                    Text("Browsing")
-                } footer: {
-                    Text("JavaScript changes apply on the next page load. Autoplay applies the next time Verdant opens.")
-                }
-
-                Section {
-                    Picker(selection: $settings.orientation) {
-                        ForEach(OrientationPreference.allCases) { Text($0.title).tag($0) }
-                    } label: {
-                        SettingsRow(title: "Orientation", symbol: "rotate.right", tint: Tokens.Colors.Icon.teal)
-                    }
-                    Toggle(isOn: $settings.hideToolbarOnScroll) {
-                        SettingsRow(title: "Hide Toolbar on Scroll", symbol: "arrow.up.and.down", tint: Tokens.Colors.Icon.green)
-                    }
-                    Toggle(isOn: $settings.alwaysImmersive) {
-                        SettingsRow(title: "Always Immersive", symbol: "arrow.up.left.and.arrow.down.right", tint: Tokens.Colors.Icon.gray)
-                    }
-                } header: {
-                    Text("Display")
-                } footer: {
-                    Text("Always Immersive keeps the toolbar collapsed and hides the status bar. Videos can always rotate in fullscreen.")
-                }
-
-                Section {
-                    Toggle(isOn: $settings.blockTrackers) {
-                        SettingsRow(title: "Block Trackers", symbol: "shield.lefthalf.filled", tint: Tokens.Colors.Icon.teal)
-                    }
-                    Button { isClearingData = true } label: {
-                        SettingsRow(title: "Clear Website Data", symbol: "trash.fill", tint: Tokens.Colors.Icon.red, showsChevron: true)
-                    }
-                    NavigationLink {
-                        PrivacyInfoView()
-                    } label: {
-                        SettingsRow(title: "Privacy", symbol: "hand.raised.fill", tint: Tokens.Colors.Icon.blue)
-                    }
-                } header: {
-                    Text("Privacy")
-                } footer: {
-                    Text("Block Trackers stops common ad and analytics scripts from loading on other sites, which also saves memory. A few sites may not work fully with it on.")
-                }
-
-                #if DEBUG
-                Section("Developer") {
-                    Toggle(isOn: $settings.showsMemoryOverlay) {
-                        SettingsRow(title: "Memory Overlay", symbol: "memorychip", tint: Tokens.Colors.Icon.gray)
-                    }
-                }
-                #endif
-
-                Section {
-                    NavigationLink {
-                        AboutView()
-                    } label: {
-                        SettingsRow(title: "About Verdant", symbol: "leaf.fill", tint: Tokens.Colors.Icon.green)
-                    }
-                    .accessibilityIdentifier("settings-about")
-                }
+                .padding(.horizontal, Tokens.Layout.screenPadding)
+                .padding(.top, Tokens.Spacing.s)
+                .padding(.bottom, Tokens.Spacing.xxxl)
             }
-            .scrollContentBackground(.hidden)
-            .background(Tokens.Colors.background)
+            .background(Tokens.Colors.background.ignoresSafeArea())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .fontWeight(.semibold)
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton { dismiss() }
                         .accessibilityIdentifier("settings-done")
                 }
             }
@@ -138,71 +47,156 @@ struct SettingsView: View {
         }
         .tint(Tokens.Colors.accent)
         .presentationCornerRadius(Tokens.Radius.sheet)
+        .presentationDragIndicator(.visible)
     }
-}
 
-/// A settings label: colored rounded-square icon, title, optional trailing value.
-struct SettingsRow: View {
-    let title: String
-    let symbol: String
-    let tint: Color
-    var value: String?
-    var showsChevron = false
+    // MARK: Sections
 
-    var body: some View {
+    private var quickActions: some View {
         HStack(spacing: Tokens.Spacing.m) {
-            SettingsIcon(symbol: symbol, tint: tint)
-            Text(title)
-                .font(Tokens.Typography.body)
-                .foregroundStyle(Tokens.Colors.textPrimary)
-            Spacer(minLength: Tokens.Spacing.s)
-            if let value {
-                Text(value)
-                    .font(Tokens.Typography.body)
-                    .foregroundStyle(Tokens.Colors.textSecondary)
-                    .lineLimit(1)
+            Button { isEditingHomepage = true } label: {
+                ActionTile { ActionTileLabel(title: "Homepage", symbol: "house") }
             }
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(Tokens.Symbol.chevron)
-                    .foregroundStyle(Tokens.Colors.textSecondary.opacity(0.6))
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityIdentifier("settings-quick-homepage")
+
+            Button { isClearingData = true } label: {
+                ActionTile { ActionTileLabel(title: "Clear Data", symbol: "trash") }
             }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityIdentifier("settings-quick-clear-data")
         }
     }
-}
 
-struct SettingsIcon: View {
-    let symbol: String
-    let tint: Color
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(Tokens.Symbol.settingsGlyph)
-            .foregroundStyle(.white)
-            .frame(width: Tokens.Size.settingsIcon, height: Tokens.Size.settingsIcon)
-            .background(tint, in: RoundedRectangle(cornerRadius: Tokens.Radius.icon, style: .continuous))
-            .accessibilityHidden(true)
-    }
-}
-
-private struct QuickActionButton: View {
-    let title: String
-    let symbol: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label {
-                Text(title)
-            } icon: {
-                Image(systemName: symbol).font(Tokens.Symbol.row).accentSymbol()
+    private var general: some View {
+        GroupedCard(label: "General") {
+            Button { isEditingHomepage = true } label: {
+                ListRow(title: "Homepage", symbol: "house", accessory: .valueChevron(settings.homepageDisplay))
             }
-                .font(Tokens.Typography.callout.weight(.semibold))
-                .foregroundStyle(Tokens.Colors.textPrimary)
-                .frame(maxWidth: .infinity, minHeight: Tokens.Size.minTapTarget)
-                .background(Tokens.Colors.surface, in: Capsule())
-                .overlay { Hairline(shape: Capsule()) }
+            .buttonStyle(.plain)
+            RowDivider()
+            NavigationLink {
+                ChoiceList(
+                    title: "Search Engine",
+                    message: "Used when what you type isn't a web address.",
+                    options: SearchEngine.allCases.map { .init(value: $0, title: $0.displayName, symbol: "magnifyingglass") },
+                    selection: $settings.searchEngine
+                )
+            } label: {
+                ListRow(title: "Search Engine", symbol: "magnifyingglass", accessory: .valueChevron(settings.searchEngine.displayName))
+            }
+            .buttonStyle(.plain)
+            RowDivider()
+            NavigationLink {
+                ChoiceList(
+                    title: "On Launch",
+                    options: [
+                        .init(value: LaunchBehavior.reopenLastPage, title: LaunchBehavior.reopenLastPage.title,
+                              subtitle: "Continue where you left off", symbol: "clock.arrow.circlepath"),
+                        .init(value: LaunchBehavior.startOnHomepage, title: LaunchBehavior.startOnHomepage.title,
+                              subtitle: "Open your homepage or the start page", symbol: "house"),
+                    ],
+                    selection: $settings.launchBehavior
+                )
+            } label: {
+                ListRow(title: "On Launch", symbol: "clock.arrow.circlepath", accessory: .valueChevron(settings.launchBehavior.shortTitle))
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(PressableButtonStyle())
+    }
+
+    private var appearance: some View {
+        GroupedCard(label: "Appearance") {
+            NavigationLink {
+                ThemePicker(selection: $settings.theme)
+            } label: {
+                ListRow(title: "Theme", symbol: "circle.lefthalf.filled", accessory: .valueChevron(settings.theme.title))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings-theme")
+        }
+    }
+
+    private var browsing: some View {
+        GroupedCard(label: "Browsing",
+                    footer: "JavaScript changes apply on the next page load. Autoplay applies the next time Verdant opens.") {
+            ToggleRow(title: "JavaScript", symbol: "curlybraces", isOn: $settings.javaScriptEnabled)
+            RowDivider()
+            ToggleRow(title: "Autoplay Media", symbol: "play.rectangle", isOn: $settings.autoplayEnabled)
+            RowDivider()
+            ToggleRow(title: "Desktop Sites", symbol: "desktopcomputer", isOn: $settings.desktopMode)
+        }
+    }
+
+    private var display: some View {
+        GroupedCard(label: "Display",
+                    footer: "Always Immersive keeps the toolbar collapsed and hides the status bar. Videos can always rotate in fullscreen.") {
+            NavigationLink {
+                ChoiceList(
+                    title: "Orientation",
+                    options: [
+                        .init(value: OrientationPreference.auto, title: "Auto", subtitle: "Follow the device", symbol: "rotate.right"),
+                        .init(value: OrientationPreference.portrait, title: "Portrait", subtitle: "Always upright", symbol: "rectangle.portrait"),
+                        .init(value: OrientationPreference.landscape, title: "Landscape", subtitle: "Always sideways", symbol: "rectangle"),
+                    ],
+                    selection: $settings.orientation
+                )
+            } label: {
+                ListRow(title: "Orientation", symbol: "rotate.right", accessory: .valueChevron(settings.orientation.title))
+            }
+            .buttonStyle(.plain)
+            RowDivider()
+            ToggleRow(title: "Hide Toolbar on Scroll", symbol: "arrow.up.and.down", isOn: $settings.hideToolbarOnScroll)
+            RowDivider()
+            ToggleRow(title: "Always Immersive", symbol: "arrow.up.left.and.arrow.down.right", isOn: $settings.alwaysImmersive)
+        }
+    }
+
+    private var privacy: some View {
+        GroupedCard(label: "Privacy",
+                    footer: "Block Trackers stops common ad and analytics scripts from loading on other sites, which also saves memory. A few sites may not work fully with it on.") {
+            ToggleRow(title: "Block Trackers", symbol: "shield.lefthalf.filled", isOn: $settings.blockTrackers)
+            RowDivider()
+            Button { isClearingData = true } label: {
+                ListRow(title: "Clear Website Data", symbol: "trash", accessory: .chevron)
+            }
+            .buttonStyle(.plain)
+            RowDivider()
+            NavigationLink {
+                PrivacyInfoView()
+            } label: {
+                ListRow(title: "Privacy", symbol: "hand.raised", accessory: .chevron)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var about: some View {
+        GroupedCard {
+            NavigationLink {
+                AboutView()
+            } label: {
+                ListRow(title: "About Verdant", symbol: "leaf", accessory: .chevron)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings-about")
+        }
+    }
+
+    #if DEBUG
+    private var developer: some View {
+        GroupedCard(label: "Developer") {
+            ToggleRow(title: "Memory Overlay", symbol: "memorychip", isOn: $settings.showsMemoryOverlay)
+        }
+    }
+    #endif
+}
+
+private extension LaunchBehavior {
+    var shortTitle: String {
+        switch self {
+        case .reopenLastPage: "Last Page"
+        case .startOnHomepage: "Homepage"
+        }
     }
 }
