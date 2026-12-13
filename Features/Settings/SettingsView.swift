@@ -16,7 +16,9 @@ struct SettingsView: View {
                 Section {
                     HStack(spacing: Tokens.Spacing.m) {
                         QuickActionButton(title: "Homepage", symbol: "house") { isEditingHomepage = true }
+                            .accessibilityIdentifier("settings-quick-homepage")
                         QuickActionButton(title: "Clear Data", symbol: "trash") { isClearingData = true }
+                            .accessibilityIdentifier("settings-quick-clear-data")
                     }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -44,6 +46,7 @@ struct SettingsView: View {
                     } label: {
                         SettingsRow(title: "Theme", symbol: "paintbrush.fill", tint: Tokens.Colors.Icon.purple, value: settings.theme.title)
                     }
+                    .accessibilityIdentifier("settings-theme")
                 }
 
                 Section {
@@ -112,6 +115,7 @@ struct SettingsView: View {
                     } label: {
                         SettingsRow(title: "About Verdant", symbol: "leaf.fill", tint: Tokens.Colors.Icon.green)
                     }
+                    .accessibilityIdentifier("settings-about")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -120,7 +124,9 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
+                    Button("Done") { dismiss() }
+                        .fontWeight(.semibold)
+                        .accessibilityIdentifier("settings-done")
                 }
             }
             .sheet(isPresented: $isEditingHomepage) {

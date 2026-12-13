@@ -76,6 +76,9 @@ struct BrowserView: View {
         .overlay(alignment: .topTrailing) {
             if settings.showsMemoryOverlay { MemoryOverlay() }
         }
+        .overlay(alignment: .topLeading) {
+            if TestHooks.showsMemoryProbe { MemoryProbe() }
+        }
         #endif
         .animation(Tokens.Motion.spring(reduceMotion), value: isEditingAddress)
         .animation(Tokens.Motion.fade, value: store.showsStartPage)

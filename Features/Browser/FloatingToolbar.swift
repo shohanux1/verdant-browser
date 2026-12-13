@@ -43,8 +43,11 @@ struct FloatingToolbar: View {
 
             HStack(spacing: 0) {
                 ToolbarIconButton(symbol: "chevron.backward", label: "Back", isEnabled: store.canNavigateBack, action: store.goBack)
+                    .accessibilityIdentifier("toolbar-back")
                 ToolbarIconButton(symbol: "chevron.forward", label: "Forward", isEnabled: store.canGoForward, action: store.goForward)
+                    .accessibilityIdentifier("toolbar-forward")
                 ToolbarIconButton(symbol: "house", label: "Home", action: onHome)
+                    .accessibilityIdentifier("toolbar-home")
                 shareButton
                 menu
             }
@@ -81,11 +84,13 @@ struct FloatingToolbar: View {
             Button(action: onOpenSettings) {
                 Label("Settings", systemImage: "gearshape")
             }
+            .accessibilityIdentifier("menu-settings")
         } label: {
             ToolbarIcon(symbol: "ellipsis", isEnabled: true)
         }
         .frame(maxWidth: .infinity)
         .accessibilityLabel("More")
+        .accessibilityIdentifier("toolbar-menu")
     }
 
     // MARK: Collapsed
@@ -113,6 +118,7 @@ struct FloatingToolbar: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Show toolbar")
+        .accessibilityIdentifier("chrome-collapsed")
         .accessibilityValue(store.currentURL?.displayHost ?? "")
     }
 }
@@ -146,6 +152,7 @@ private struct AddressPill: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Address")
+            .accessibilityIdentifier("address-pill")
             .accessibilityValue(url?.absoluteString ?? "Search or enter address")
             .accessibilityHint("Double tap to edit")
 
@@ -159,6 +166,7 @@ private struct AddressPill: View {
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel(isLoading ? "Stop" : "Reload")
+                .accessibilityIdentifier("reload-stop")
             }
         }
         .frame(height: Tokens.Size.addressPillHeight)

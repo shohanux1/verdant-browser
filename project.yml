@@ -56,6 +56,32 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.yourname.verdant.tests
+  PerformanceTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests/Shared
+      - path: UITests/PerformanceTests
+    dependencies:
+      - target: Verdant
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.verdant.performancetests
+        TEST_TARGET_NAME: Verdant
+  StressTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests/Shared
+      - path: UITests/StressTests
+    dependencies:
+      - target: Verdant
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.verdant.stresstests
+        TEST_TARGET_NAME: Verdant
 schemes:
   Verdant:
     build:
@@ -70,3 +96,14 @@ schemes:
       config: Debug
     archive:
       config: Release
+  VerdantBench:
+    build:
+      targets:
+        Verdant: all
+        PerformanceTests: [test]
+        StressTests: [test]
+    test:
+      config: Debug
+      targets:
+        - PerformanceTests
+        - StressTests

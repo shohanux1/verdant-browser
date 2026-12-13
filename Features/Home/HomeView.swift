@@ -228,6 +228,7 @@ private struct AddFavoriteTile: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Add favorite")
+        .accessibilityIdentifier("home-add-favorite")
     }
 }
 

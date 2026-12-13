@@ -71,5 +71,6 @@ struct CloseButton: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Close")
+        .accessibilityIdentifier("sheet-close")
     }
 }

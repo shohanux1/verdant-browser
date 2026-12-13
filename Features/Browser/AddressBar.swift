@@ -47,6 +47,7 @@ struct AddressBar: View {
                 HStack(spacing: Tokens.Spacing.m) {
                     field
                     Button("Cancel", action: onCancel)
+                        .accessibilityIdentifier("address-cancel")
                         .font(Tokens.Typography.body)
                         .foregroundStyle(Tokens.Colors.accent)
                 }
@@ -79,6 +80,7 @@ struct AddressBar: View {
                 .submitLabel(.go)
                 .focused($isFocused)
                 .onSubmit { onSubmit(text) }
+                .accessibilityIdentifier("address-field")
             if !text.isEmpty {
                 Button {
                     text = ""
@@ -117,6 +119,8 @@ struct AddressBar: View {
             .background(Tokens.Colors.surface, in: RoundedRectangle(cornerRadius: Tokens.Radius.sheet, style: .continuous))
             .overlay { Hairline(shape: RoundedRectangle(cornerRadius: Tokens.Radius.sheet, style: .continuous)) }
             .shadow(.card)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("address-suggestions")
         }
     }
 

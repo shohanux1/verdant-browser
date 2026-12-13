@@ -48,6 +48,7 @@ struct NativePlayerView: View {
         VStack(spacing: 0) {
             HStack {
                 Button("Done") { dismiss() }
+                    .accessibilityIdentifier("player-done")
                     .font(Tokens.Typography.bodyEmphasized)
                     .foregroundStyle(Tokens.Colors.accent)
                     .frame(minHeight: Tokens.Size.minTapTarget)

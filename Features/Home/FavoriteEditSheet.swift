@@ -71,6 +71,7 @@ struct FavoriteEditSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .accessibilityIdentifier("favorite-cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {

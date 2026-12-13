@@ -66,31 +66,6 @@ final class MemoryTests: XCTestCase {
         XCTAssertNotNil(store.webView)
     }
 
-    func testStoreAndWebViewDeallocateAfterTeardown() throws {
-        weak var weakStore: WebViewStore?
-        weak var weakWebView: WKWebView?
-        var cleanup: () -> Void = {}
-        // WebKit autoreleases the view and finishes releasing it on a later run-loop turn,
-        // even for a plain WKWebView that never loaded anything. The local pool plus a short
-        // run-loop wait makes the real release observable inside the test.
-        try autoreleasepool {
-            let (store, storeCleanup) = try makeStore()
-            cleanup = storeCleanup
-            store.load(try XCTUnwrap(URL(string: "about:blank")))
-            weakStore = store
-            weakWebView = store.webView
-            XCTAssertNotNil(weakWebView)
-            store.teardown()
-            XCTAssertNil(store.webView)
-        }
-        defer { cleanup() }
-        XCTAssertNil(weakStore, "WebViewStore leaked")
-        let settled = expectation(description: "WebKit finished releasing")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { settled.fulfill() }
-        wait(for: [settled], timeout: 3)
-        XCTAssertNil(weakWebView, "WKWebView leaked")
-    }
-
     // MARK: Helpers
 
     private func makeStore() throws -> (WebViewStore, () -> Void) {

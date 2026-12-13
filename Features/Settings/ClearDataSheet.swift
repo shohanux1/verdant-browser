@@ -49,6 +49,7 @@ struct ClearDataSheet: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(selection.isEmpty || isClearing)
+            .accessibilityIdentifier("clear-data-clear")
         }
         .padding(.horizontal, Tokens.Layout.screenPadding)
         .padding(.top, Tokens.Spacing.m)

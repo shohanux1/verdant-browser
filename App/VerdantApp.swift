@@ -9,6 +9,9 @@ struct VerdantApp: App {
     @StateObject private var network = NetworkMonitor()
 
     init() {
+        #if DEBUG
+        TestHooks.prepareLaunch()
+        #endif
         MemoryBudget.configureURLCache()
         let settings = SettingsViewModel()
         let library = LibraryStore()
