@@ -1,0 +1,66 @@
+# Generate the Xcode project with:  brew install xcodegen && xcodegen
+name: Verdant
+options:
+  bundleIdPrefix: com.yourname
+  deploymentTarget:
+    iOS: "16.4"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    CODE_SIGN_STYLE: Automatic
+    # Set your Apple Developer Team ID here, or pick it in Xcode under Signing & Capabilities.
+    DEVELOPMENT_TEAM: ""
+targets:
+  Verdant:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Core
+      - path: Features
+      - path: Resources
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: Verdant
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.verdant
+        INFOPLIST_FILE: Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ENABLE_PREVIEWS: YES
+  VerdantTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Verdant
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.verdant.tests
+schemes:
+  Verdant:
+    build:
+      targets:
+        Verdant: all
+        VerdantTests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - VerdantTests
+    run:
+      config: Debug
+    archive:
+      config: Release
